@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User-Agent Analytics - Live</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body>
+    <h2>User-Agent Analytics - Live</h2>
+    <canvas id="userAgentChart" width="600" height="400"></canvas>
+
+    <script>
+        const ctx = document.getElementById("userAgentChart").getContext("2d");
+        let chart;
+
+        // Initialize chart with empty data
+        function initChart(data) {
+            chart = new Chart(ctx, {
+                type: "bar",
+                data: {
+                    labels: Object.keys(data),
+                    datasets: [{
+                        label: "Number of Requests",
+                        data: Object.values(data),
+                        backgroundColor: [
+                            "rgba(255, 99, 132, 0.5)",
+                            "rgba(54, 162, 235, 0.5)",
+                            "rgba(255, 206, 86, 0.5)",
+                            "rgba(75, 192, 192, 0.5)",
+                            "rgba(153, 102, 255, 0.5)",
+                            "rgba(255, 159, 64, 0.5)"
+                        ],
+                        borderColor: [
+                            "rgba(255, 99, 132, 1)",
+                            "rgba(54, 162, 235, 1)",
+                            "rgba(255, 206, 86, 1)",
+                            "rgba(75, 192, 192, 1)",
+                            "rgba(153, 102, 255, 1)",
+                            "rgba(255, 159, 64, 1)"
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            precision: 0
+                        }
+                    }
+                }
+            });
+        }
+
+        // Connect to Socket.io
+        const socket = io();
+
+        // Initialize chart with zero counts
+        initChart({
+            "Postman": 0,
+            "Thunder Client": 0,
+            "Chrome Browser": 0,
+            "Edge Browser": 0,
+            "curl": 0,
+            "Other": 0
+        });
+
+        // Listen for live updates from server
+        socket.on("updateCounts", (data) => {
+            chart.data.datasets[0].data = Object.values(data);
+            chart.update();
+        });
+    </script>
+</body>
+</html>
